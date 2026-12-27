@@ -265,7 +265,7 @@ install_xone() {
     
     # Run the install script and capture output to check for errors
     local install_output install_exit_code=0
-    install_output=$(./install.sh --release 2>&1) || install_exit_code=$?
+    install_output=$(./install.sh 2>&1) || install_exit_code=$?
 
     # Check for kernel header mismatch error
     if echo "$install_output" | grep -q "Your kernel headers for kernel .* cannot be found"; then
@@ -276,7 +276,7 @@ install_xone() {
             return 100  # Special code for reboot needed
         elif [ $mismatch_result -eq 2 ]; then
             log_error "xone installation failed - kernel header mismatch could not be fixed"
-            echo "$install_output"
+            echo "$install_output" >&2
             return 1
         fi
     fi
@@ -284,7 +284,7 @@ install_xone() {
     # Check if installation failed for other reasons
     if [ $install_exit_code -ne 0 ]; then
         log_error "xone installation failed with exit code $install_exit_code"
-        echo "$install_output"
+        echo "$install_output" >&2
         return 1
     fi
     
@@ -317,7 +317,7 @@ install_xpad_noone() {
             return 100  # Special code for reboot needed
         elif [ $mismatch_result -eq 2 ]; then
             log_error "xpad-noone installation failed - kernel header mismatch could not be fixed"
-            echo "$dkms_output"
+            echo "$dkms_output" >&2
             return 1
         fi
     fi
@@ -325,7 +325,7 @@ install_xpad_noone() {
     # Check if installation failed for other reasons
     if [ $dkms_exit_code -ne 0 ]; then
         log_error "xpad-noone installation failed with exit code $dkms_exit_code"
-        echo "$dkms_output"
+        echo "$dkms_output" >&2
         return 1
     fi
 }
